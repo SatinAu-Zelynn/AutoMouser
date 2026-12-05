@@ -1,0 +1,174 @@
+<Page
+    x:Class="AutoMouser.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" Padding="0,0,12,24">
+            <!-- Header + Apply Button -->
+            <Grid>
+                <StackPanel Spacing="2">
+                    <TextBlock Text="设置" Style="{StaticResource TitleTextBlockStyle}" />
+                    <TextBlock Text="大多数列表与挖掘模式更改需要点击“应用并刷新”才能生效" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="应用并刷新" Command="{x:Bind ViewModel.ApplyAndReloadCommand}" Style="{StaticResource AccentButtonStyle}" />
+                    <Button Content="完全重载" Command="{x:Bind ViewModel.FullRestartCommand}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- General Settings -->
+            <Border Padding="16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="常规设置" Style="{StaticResource BodyStrongTextBlockStyle}" />
+
+                    <Grid>
+                        <TextBlock Text="开机自启" VerticalAlignment="Center" />
+                        <ToggleSwitch HorizontalAlignment="Right" IsOn="{x:Bind ViewModel.Autostart, Mode=TwoWay}" OnContent="开" OffContent="关" />
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="开机自启并最小化到托盘" VerticalAlignment="Center" />
+                        <ToggleSwitch HorizontalAlignment="Right" IsOn="{x:Bind ViewModel.AutostartTray, Mode=TwoWay}" OnContent="开" OffContent="关" />
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="启用托盘通知（领取掉宝时提醒）" VerticalAlignment="Center" />
+                        <ToggleSwitch HorizontalAlignment="Right" IsOn="{x:Bind ViewModel.TrayNotifications, Mode=TwoWay}" OnContent="开" OffContent="关" />
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="掉宝挖掘模式" VerticalAlignment="Center" />
+                        <ComboBox HorizontalAlignment="Right" Width="260" SelectedIndex="{x:Bind ViewModel.PriorityModeIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="仅观看优先列表中的游戏" />
+                            <ComboBoxItem Content="优先挖掘即将结束的掉宝" />
+                            <ComboBoxItem Content="优先挖掘频道少的掉宝" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="连接质量倍率 (1-6，网络较差时可调高超时)" VerticalAlignment="Center" />
+                        <NumberBox
+                            HorizontalAlignment="Right"
+                            Width="120"
+                            Minimum="1"
+                            Maximum="6"
+                            SpinButtonPlacementMode="Inline"
+                            Value="{x:Bind ViewModel.ConnectionQuality, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="代理地址（需要重载）：" VerticalAlignment="Center" />
+                        <TextBox
+                            Grid.Column="1"
+                            PlaceholderText="例如 http://127.0.0.1:7890"
+                            Text="{x:Bind ViewModel.ProxyText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Priority & Exclude Lists -->
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Priority List -->
+                <Border Grid.Column="0" Padding="16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="优先列表（按顺序优先挖掘）" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox
+                                Grid.Column="0"
+                                IsEditable="True"
+                                HorizontalAlignment="Stretch"
+                                PlaceholderText="输入或选择游戏名称"
+                                ItemsSource="{x:Bind ViewModel.AvailableGames, Mode=OneWay}"
+                                Text="{x:Bind ViewModel.NewPriorityGame, Mode=TwoWay}" />
+                            <Button Grid.Column="1" Content="添加" Command="{x:Bind ViewModel.AddPriorityGameCommand}" />
+                        </Grid>
+
+                        <ListView
+                            Height="180"
+                            ItemsSource="{x:Bind ViewModel.PriorityGames, Mode=OneWay}"
+                            SelectedItem="{x:Bind ViewModel.SelectedPriorityGame, Mode=TwoWay}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="上移" Command="{x:Bind ViewModel.MovePriorityUpCommand}" />
+                            <Button Content="下移" Command="{x:Bind ViewModel.MovePriorityDownCommand}" />
+                            <Button Content="移除" Command="{x:Bind ViewModel.RemovePriorityGameCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Exclude List -->
+                <Border Grid.Column="1" Padding="16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="排除列表（永不挖掘的游戏）" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox
+                                Grid.Column="0"
+                                IsEditable="True"
+                                HorizontalAlignment="Stretch"
+                                PlaceholderText="输入或选择游戏名称"
+                                ItemsSource="{x:Bind ViewModel.AvailableGames, Mode=OneWay}"
+                                Text="{x:Bind ViewModel.NewExcludeGame, Mode=TwoWay}" />
+                            <Button Grid.Column="1" Content="添加" Command="{x:Bind ViewModel.AddExcludeGameCommand}" />
+                        </Grid>
+
+                        <ListView
+                            Height="180"
+                            ItemsSource="{x:Bind ViewModel.ExcludedGames, Mode=OneWay}"
+                            SelectedItem="{x:Bind ViewModel.SelectedExcludeGame, Mode=TwoWay}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="移除" Command="{x:Bind ViewModel.RemoveExcludeGameCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Advanced Settings -->
+            <Border Padding="16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="高级设置" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <InfoBar
+                        IsOpen="True"
+                        IsClosable="False"
+                        Severity="Warning"
+                        Title="警告"
+                        Message="启用以下实验性选项可能会导致应用运行异常。如果您遇到任何问题，请先禁用以下所有选项。" />
+
+                    <Grid>
+                        <TextBlock Text="启用对挖掘徽章和表情的不完整支持" VerticalAlignment="Center" />
+                        <ToggleSwitch HorizontalAlignment="Right" IsOn="{x:Bind ViewModel.EnableBadgesEmotes, Mode=TwoWay}" OnContent="开" OffContent="关" />
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="启用额外的掉宝可用性检查" VerticalAlignment="Center" />
+                        <ToggleSwitch HorizontalAlignment="Right" IsOn="{x:Bind ViewModel.AvailableDropsCheck, Mode=TwoWay}" OnContent="开" OffContent="关" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

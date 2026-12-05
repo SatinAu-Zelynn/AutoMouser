@@ -1,0 +1,16 @@
+bin/
+obj/
+dist/
+certs/
+.vs/
+*.user
+*.suo
+*.pfx
+*.cer
+settings.json
+settings.json.new
+cookies.json
+log.txt
+dump.dat
+lock.file
+cache/

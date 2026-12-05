@@ -1,0 +1,142 @@
+<Page
+    x:Class="AutoMouser.Views.InventoryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:AutoMouser.ViewModels">
+
+    <Grid RowSpacing="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Filter Bar -->
+        <Border
+            Grid.Row="0"
+            Padding="14,10"
+            CornerRadius="8"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1">
+            <Grid>
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <TextBlock Text="筛选：" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                    <CheckBox Content="未关联账户" IsChecked="{x:Bind ViewModel.FilterNotLinked, Mode=TwoWay}" MinWidth="0" />
+                    <CheckBox Content="已结束" IsChecked="{x:Bind ViewModel.FilterExpired, Mode=TwoWay}" MinWidth="0" />
+                    <CheckBox Content="排除/非优先" IsChecked="{x:Bind ViewModel.FilterExcluded, Mode=TwoWay}" MinWidth="0" />
+                    <CheckBox Content="即将上线" IsChecked="{x:Bind ViewModel.FilterUpcoming, Mode=TwoWay}" MinWidth="0" />
+                    <CheckBox Content="已领取" IsChecked="{x:Bind ViewModel.FilterFinished, Mode=TwoWay}" MinWidth="0" />
+                </StackPanel>
+                <Button
+                    HorizontalAlignment="Right"
+                    Content="刷新库存"
+                    Command="{x:Bind ViewModel.RefreshInventoryCommand}"
+                    Style="{StaticResource AccentButtonStyle}" />
+            </Grid>
+        </Border>
+
+        <!-- Campaign Cards List -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsRepeater ItemsSource="{x:Bind ViewModel.FilteredCampaigns, Mode=OneWay}">
+                <ItemsRepeater.Layout>
+                    <StackLayout Spacing="12" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CampaignCardViewModel">
+                        <Border
+                            Padding="16"
+                            CornerRadius="8"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Game Box Art -->
+                                <Border Grid.Column="0" CornerRadius="6" VerticalAlignment="Top" Width="90" Height="120" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                    <Image Source="{x:Bind ImageUrl}" Stretch="UniformToFill" />
+                                </Border>
+
+                                <!-- Campaign Info + Drops -->
+                                <StackPanel Grid.Column="1" Spacing="8">
+                                    <Grid>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="{x:Bind GameName}" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                                            <Border Padding="8,3" CornerRadius="4" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                                <TextBlock Text="{x:Bind LinkStatusText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" />
+                                            </Border>
+                                            <Border Padding="8,3" CornerRadius="4" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                                <TextBlock Text="{x:Bind TimeStatusText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" />
+                                            </Border>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <StackPanel Orientation="Horizontal" Spacing="16">
+                                        <TextBlock Text="{x:Bind TimeRangeText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                            <Run Text="频道：" />
+                                            <Run Text="{x:Bind ChannelsSummary, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <HyperlinkButton
+                                            Content="关联账户"
+                                            NavigateUri="{x:Bind LinkUrl}"
+                                            Padding="0"
+                                            FontSize="12"
+                                            Visibility="{x:Bind IsLinked, Converter={StaticResource InverseBoolToVisibility}}" />
+                                    </StackPanel>
+
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ProgressBar Grid.Column="0" Minimum="0" Maximum="100" Value="{x:Bind ProgressPercent, Mode=OneWay}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind ProgressText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" />
+                                    </Grid>
+
+                                    <!-- Drops inside Campaign -->
+                                    <ItemsRepeater ItemsSource="{x:Bind Drops}">
+                                        <ItemsRepeater.Layout>
+                                            <StackLayout Spacing="6" />
+                                        </ItemsRepeater.Layout>
+                                        <ItemsRepeater.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:DropItemViewModel">
+                                                <Border
+                                                    Padding="10,8"
+                                                    CornerRadius="6"
+                                                    Background="{ThemeResource SubtleFillColorTertiaryBrush}">
+                                                    <Grid ColumnSpacing="12">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="40" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Image Grid.Column="0" Source="{x:Bind ImageUrl}" Width="36" Height="36" Stretch="Uniform" />
+                                                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                                            <TextBlock Text="{x:Bind RewardsText}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                                            <ProgressBar Minimum="0" Maximum="100" Value="{x:Bind ProgressPercent, Mode=OneWay}" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="2">
+                                                            <TextBlock Text="{x:Bind StatusBadge, Mode=OneWay}" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" />
+                                                            <TextBlock Text="{x:Bind ProgressLabel, Mode=OneWay}" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsRepeater.ItemTemplate>
+                                    </ItemsRepeater>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+        </ScrollViewer>
+    </Grid>
+</Page>

@@ -1,0 +1,62 @@
+<Page
+    x:Class="AutoMouser.Views.HelpPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" Padding="0,0,12,24">
+            <TextBlock Text="帮助与账户" Style="{StaticResource TitleTextBlockStyle}" />
+
+            <!-- Quick Links -->
+            <Border Padding="16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="常用链接" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <HyperlinkButton Content="查看 Twitch 掉宝库存" NavigateUri="https://www.twitch.tv/drops/inventory" />
+                        <HyperlinkButton Content="查看所有掉宝活动并关联游戏账户" NavigateUri="https://www.twitch.tv/drops/campaigns" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Account Invalidation -->
+            <Border Padding="16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="身份验证令牌" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock Text="使当前身份验证令牌失效并清除本地登录缓存（退出 Twitch 账号登录）" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                    <Button
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Content="退出登录"
+                        IsEnabled="{x:Bind ViewModel.IsInvalidateEnabled, Mode=OneWay}"
+                        Command="{x:Bind ViewModel.LogoutCommand}" />
+                </Grid>
+            </Border>
+
+            <!-- How It Works -->
+            <Border Padding="16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="工作原理" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="AutoMouser 每隔约 20 秒会向目标直播流的 HLS 分片列表发送轻量级 HEAD 请求以模拟观看，无需下载任何视频或音频流数据，大幅节省带宽与系统资源。同时应用维护最多 8 条分片 WebSocket 连接（最多同时追踪 199 个频道）以实时接收开播、下播、观众数变化以及掉宝进度与可领取事件，并自动完成掉宝领取与频道切换。" />
+                </StackPanel>
+            </Border>
+
+            <!-- Getting Started -->
+            <Border Padding="16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="入门设置" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="1. 启动后在弹出的内置登录窗口中登录您的 Twitch 账户。&#x0A;2. 确保您想领取掉宝的游戏账号已与 Twitch 账号完成关联。&#x0A;3. 如需自动挖掘所有掉宝，请在“设置”中将“掉宝挖掘模式”切换为“优先挖掘即将结束的掉宝”或“优先挖掘频道少的掉宝”，然后点击“应用并刷新”。&#x0A;4. 如需仅挖掘特定游戏，请将游戏添加到“优先列表”并按优先级排序；可将不想挂机的游戏加入“排除列表”。&#x0A;5. 修改优先/排除列表或挖掘模式后，请点击“应用并刷新”使其立即生效。" />
+                </StackPanel>
+            </Border>
+
+            <!-- About -->
+            <Border Padding="16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="关于 AutoMouser" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="{x:Bind ViewModel.AboutText, Mode=OneTime}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
